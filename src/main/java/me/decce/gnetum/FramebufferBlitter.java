@@ -126,8 +126,8 @@ public class FramebufferBlitter {
         return pipeline == FAST_BLIT || pipeline == BLIT || pipeline == DOWNSCALED_FAST_BLIT || pipeline == DOWNSCALED_BLIT;
     }
 
-    public static void blit(RenderTarget source, GuiGraphics guiGraphics) {
-        if (Gnetum.config.downscale.get()) {
+    public static void blit(RenderTarget source, GuiGraphics guiGraphics, boolean downscaled) {
+        if (downscaled) {
             ((Gui_Graphics_Accessor) guiGraphics).invokeInnerBlit(
                     Gnetum.config.fastFboBlit.get() ? DOWNSCALED_FAST_BLIT : DOWNSCALED_BLIT,
                     source.getColorTextureView(),

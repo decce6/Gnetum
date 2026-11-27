@@ -148,6 +148,7 @@ public class GameRendererMixin {
 		guiGraphics.pose().pushPose();
 
 		if (!catchup) {
+			Gnetum.framebuffers().blitHand(guiGraphics);
 			ImmediatelyFastCompat.batchIfInstalled(guiGraphics, () -> {
 				JourneyMapCompat.invokeRenderWaypointDecos(guiGraphics);
 				XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, deltaTracker);
@@ -294,7 +295,7 @@ public class GameRendererMixin {
 		if (hand.shouldRender()) {
 			// No flush needed
 			hand.begin();
-			Gnetum.framebuffers().bind();
+			Gnetum.framebuffers().bindHand();
 			callOriginal.run();
 			Gnetum.framebuffers().unbind();
 			hand.end();
