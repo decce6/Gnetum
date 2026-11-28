@@ -138,8 +138,10 @@ public class HudMixin {
 			original.call(guiGraphics, deltaTracker);
 		} else {
 			VersionCompatUtil.profilerPopPush("uncached");
-			//? >=1.21.10
+			//? >=1.21.10 {
+			Gnetum.framebuffers().blitHand(guiGraphics);
 			StatefulHudHandler.performDeferredSubmission(guiGraphics);
+			//? }
 			Gnetum.framebuffers().blit(guiGraphics);
 		}
 		VersionCompatUtil.profilerPop();

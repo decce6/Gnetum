@@ -22,7 +22,10 @@ public class Framebuffers {
 	private final Minecraft mc = Minecraft.getInstance();
 	private RenderTarget back;
 	private RenderTarget front;
+	private RenderTarget hand;
 	private RenderTarget backupMainRenderTarget;
+	private boolean handDrawn;
+	private boolean handVisible;
 	private boolean dropCurrentFrame;
 	private int catchUpSerialNumber;
 	private int serialNumber;
@@ -38,43 +41,61 @@ public class Framebuffers {
 	//private final Vector4fc clearColor = new Vector4f(0);
 
 	public Framebuffers() {
-		//? >=26.3 {
-		/*back = new TextureTarget("gnetum_back", 1, 1, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
-		front = new TextureTarget("gnetum_front", 1, 1, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
-		*///? } >=26.2 {
-		/*back = new TextureTarget("gnetum_back", 1, 1, true, GpuFormat.RGBA8_UNORM);
-		front = new TextureTarget("gnetum_front", 1, 1, true, GpuFormat.RGBA8_UNORM);
-		*///? } else >=1.21.10 {
-		back = new TextureTarget("gnetum_back", 1, 1, true);
-		front = new TextureTarget("gnetum_front", 1, 1, true);
-		//?} else {
-		/*//? >=1.21.4 {
-		back = new TextureTarget(1, 1, true);
-		front = new TextureTarget(1, 1, true);
-		//? } else {
-		/^back = new TextureTarget(1, 1, true,Minecraft.ON_OSX);
-		front = new TextureTarget(1, 1, true,Minecraft.ON_OSX);
-		^///? }
-		back.setClearColor(0, 0, 0, 0);
-		front.setClearColor(0, 0, 0, 0);
-		back.setFilterMode(GlConst.GL_NEAREST);
-		front.setFilterMode(GlConst.GL_NEAREST);
-		*///?}
+		back = createTarget("gnetum_back");
+		front = createTarget("gnetum_front");
+		hand = createTarget("gnetum_hand");
 		resize();
 	}
 
+	private static RenderTarget createTarget(String name) {
+		//? >=26.3 {
+		/*return new TextureTarget(name, 1, 1, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
+		*///? } >=26.2 {
+		/*return new TextureTarget(name, 1, 1, true, GpuFormat.RGBA8_UNORM);
+		*///? } else >=1.21.10 {
+		return new TextureTarget(name, 1, 1, true);
+		//?} else {
+		/*//? >=1.21.4 {
+		RenderTarget target = new TextureTarget(1, 1, true);
+		//? } else {
+		/^RenderTarget target = new TextureTarget(1, 1, true, Minecraft.ON_OSX);
+		^///? }
+		target.setClearColor(0, 0, 0, 0);
+		target.setFilterMode(GlConst.GL_NEAREST);
+		return target;
+		*///?}
+	}
+
+	private static void resize(RenderTarget target, int width, int height) {
+		//? >=1.21.4 {
+		target.resize(width, height);
+		//?} else {
+		/*target.resize(width, height, Minecraft.ON_OSX);
+		*///?}
+	}
+
 	public void blit(GuiGraphics guiGraphics) {
+		blit(front, guiGraphics, downscale);
+	}
+
+	public void blitHand(GuiGraphics guiGraphics) {
+		if (handVisible) {
+			blit(hand, guiGraphics, false);
+		}
+	}
+
+	private void blit(RenderTarget source, GuiGraphics guiGraphics, boolean downscaled) {
 		//? >=1.21.10 {
-		FramebufferBlitter.blit(front, guiGraphics);
+		FramebufferBlitter.blit(source, guiGraphics, downscaled);
 		//?} else {
 		/*AutoDisable.begin(AutoDisable.BLIT);
 		RenderSystem.enableBlend();
 		RenderSystem.disableDepthTest();
 		RenderSystem.blendFuncSeparate(GlConst.GL_ONE, GlConst.GL_ONE_MINUS_SRC_ALPHA, GlConst.GL_ONE, GlConst.GL_ONE_MINUS_SRC_ALPHA);
 		//? >=1.21.4 {
-		front.blitAndBlendToScreen(width, height);
+		source.blitAndBlendToScreen(width, height);
 		//? } else {
-		/^front.blitToScreen(width, height, false);
+		/^source.blitToScreen(width, height, false);
 		^///? }
 		RenderSystem.defaultBlendFunc();
 		RenderSystem.disableBlend();
@@ -117,13 +138,8 @@ public class Framebuffers {
 			var fboWidth = downscale ? window.getGuiScaledWidth() : window.getWidth();
 			var fboHeight = downscale ? window.getGuiScaledHeight() : window.getHeight();
 
-			//? >=1.21.4 {
-			back.resize(fboWidth,  fboHeight);
-			front.resize(fboWidth, fboHeight);
-			//?} else {
-			/*back.resize(fboWidth, fboHeight, Minecraft.ON_OSX);
-			front.resize(fboWidth, fboHeight, Minecraft.ON_OSX);
-			*///?}
+			resize(back, fboWidth, fboHeight);
+			resize(front, fboWidth, fboHeight);
 			markForCatchUp();
 		}
 	}
@@ -137,8 +153,10 @@ public class Framebuffers {
 			Gnetum.FPS_COUNTER.tick();
 			AutoDisable.onCycle();
 		}
-		this.clear();
+		this.clear(back);
 		this.dropCurrentFrame = false;
+		this.handVisible = this.handDrawn;
+		this.handDrawn = false;
 	}
 
 	public void dropCurrentFrame() {
@@ -146,11 +164,25 @@ public class Framebuffers {
 	}
 
 	public void bind() {
+		bind(back);
+	}
+
+	public void bindHand() {
+		if (hand.width != width || hand.height != height) {
+			resize(hand, width, height);
+		}
+		clear(hand);
+		bind(hand);
+		handDrawn = true;
+		handVisible = true;
+	}
+
+	private void bind(RenderTarget target) {
 		AutoDisable.begin(AutoDisable.PASS);
 		backupMainRenderTarget = VersionCompatUtil.getRawMainRenderTarget();
-		VersionCompatUtil.setMainRenderTarget(Gnetum.framebuffers().back());
+		VersionCompatUtil.setMainRenderTarget(target);
 		//? <=1.21.4 {
-		/*back.bindWrite(true);
+		/*target.bindWrite(true);
 		*///?}
 	}
 
@@ -162,17 +194,17 @@ public class Framebuffers {
 		*///?}
 	}
 
-	public void clear() {
+	private void clear(RenderTarget target) {
 		//? >=26.2 {
-		/*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(back.getColorTexture(), clearColor,
-				back.getDepthTexture(), 1.0);
+		/*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), clearColor,
+				target.getDepthTexture(), 0.0);
 		*///? } >=1.21.10 {
-		RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(back.getColorTexture(), 0,
-				back.getDepthTexture(), 1.0);
+		RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), 0,
+				target.getDepthTexture(), 1.0);
 		//?} else >=1.21.4 {
-		/*back.clear();
+		/*target.clear();
 		*///?} else {
-		/*back.clear(Minecraft.ON_OSX);
+		/*target.clear(Minecraft.ON_OSX);
 		*///?}
 	}
 
