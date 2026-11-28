@@ -197,7 +197,7 @@ public class Framebuffers {
 	private void clear(RenderTarget target) {
 		//? >=26.2 {
 		/*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), clearColor,
-				target.getDepthTexture(), 1.0);
+				target.getDepthTexture(), 0.0);
 		*///? } >=1.21.10 {
 		RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(target.getColorTexture(), 0,
 				target.getDepthTexture(), 1.0);
