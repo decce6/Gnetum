@@ -1,6 +1,8 @@
 package me.decce.gnetum;
 
 import net.minecraft.client.Minecraft;
+
+import java.util.concurrent.ThreadLocalRandom;
 //? >=1.21.10
 import com.mojang.blaze3d.systems.RenderPass;
 
@@ -10,6 +12,9 @@ public class AutoDisable {
 	public static final int HUD = 2;
 
 	private static final long WINDOW_NANOS = 1_000_000_000L;
+	// GPU timestamps cost a little every frame, so once the verdict is stable measure about one window in five.
+	// Each rest is drawn from [REST_NANOS / 2, REST_NANOS * 3 / 2) so sampling can't phase-lock with periodic HUD load
+	private static final long REST_NANOS = 4_000_000_000L;
 	private static final int MIN_CYCLES = 5;
 	private static final int AGREEING_WINDOWS = 3;
 	private static final long MARGIN_NANOS = 20_000L;
@@ -34,6 +39,7 @@ public class AutoDisable {
 	private static int epoch;
 	private static long windowStart = -1;
 	private static long windowEnd = -1;
+	private static long restUntil = -1;
 	private static int frames;
 	private static int cycles;
 	private static int votes;
@@ -58,6 +64,7 @@ public class AutoDisable {
 			spanActive[kind] = false;
 		}
 		windowStart = -1;
+		restUntil = -1;
 		epoch++;
 		votes = 0;
 		setSuppressed(false);
@@ -128,10 +135,20 @@ public class AutoDisable {
 		if (!Gnetum.config.enabled.get() || !Gnetum.config.autoDisable.get() || mc.level == null
 				|| VersionCompatUtil.isInScreen() || VersionCompatUtil.isHudHidden()) {
 			windowStart = -1;
+			restUntil = -1;
 			votes = 0;
 			return;
 		}
 		long now = Gnetum.time().nanos();
+		if (restUntil >= 0) {
+			if (now < restUntil) {
+				return;
+			}
+			restUntil = -1;
+			epoch++;
+			startWindow(now);
+			return;
+		}
 		if (windowStart < 0) {
 			startWindow(now);
 			epoch++;
@@ -167,7 +184,13 @@ public class AutoDisable {
 			switchMode(false);
 		}
 		else {
+			boolean wasWarmingUp = warmingUp;
 			evaluate(windowEnd - windowStart);
+			if (!wasWarmingUp && !warmingUp && votes == 0 && !windowDirty) {
+				windowStart = -1;
+				restUntil = now + ThreadLocalRandom.current().nextLong(REST_NANOS / 2, REST_NANOS * 3 / 2);
+				return;
+			}
 		}
 		startWindow(now);
 	}
