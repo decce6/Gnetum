@@ -78,6 +78,16 @@ public class VersionCompatUtil {
 		//? }
 	}
 
+	public static boolean isDebugOverlayVisible() {
+		//? >=26.2 {
+		/*return Minecraft.getInstance().gui.hud.getDebugOverlay().showDebugScreen();
+		*///? } else >=1.20.4 {
+		return Minecraft.getInstance().gui.getDebugOverlay().showDebugScreen();
+		//? } else {
+		/*return Minecraft.getInstance().options.renderDebug;
+		*///? }
+	}
+
 	public static boolean hasVisibleToasts() {
 		//? >=26.2 {
 		/*return !((ToastManagerAccessor) Minecraft.getInstance().gui.toastManager()).getVisibleToasts().isEmpty();
