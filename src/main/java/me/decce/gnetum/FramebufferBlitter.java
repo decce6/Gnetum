@@ -150,23 +150,14 @@ public class FramebufferBlitter {
                 quad(vertexConsumer, 0, 0, width, height);
                 return;
             }
-            for (int row = 0; row < tiles.rows(); row++) {
-                int column = 0;
-                while (column < tiles.columns()) {
-                    if (!tiles.isMarked(column, row)) {
-                        column++;
-                        continue;
-                    }
-                    int start = column;
-                    while (column < tiles.columns() && tiles.isMarked(column, row)) {
-                        column++;
-                    }
-                    quad(vertexConsumer,
-                            start * TileMask.TILE_SIZE,
-                            row * TileMask.TILE_SIZE,
-                            Math.min(column * TileMask.TILE_SIZE, width),
-                            Math.min((row + 1) * TileMask.TILE_SIZE, height));
-                }
+            int[] rects = tiles.rects();
+            int count = tiles.rectCount() * 4;
+            for (int i = 0; i < count; i += 4) {
+                quad(vertexConsumer,
+                        rects[i] * TileMask.TILE_SIZE,
+                        rects[i + 1] * TileMask.TILE_SIZE,
+                        Math.min(rects[i + 2] * TileMask.TILE_SIZE, width),
+                        Math.min(rects[i + 3] * TileMask.TILE_SIZE, height));
             }
         }
 
