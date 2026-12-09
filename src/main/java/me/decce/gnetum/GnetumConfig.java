@@ -69,6 +69,8 @@ public class GnetumConfig {
             Gson gson = new Gson();
             GnetumConfig config = gson.fromJson(json, GnetumConfig.class);
             if (config == null) return createDefault();
+            // Recreate runtime state for elements loaded by Gson.
+            config.map.replaceAll((name, element) -> new CachedElement(name, element.enabled));
             config.validate();
             return config;
         } catch (IOException e) {
