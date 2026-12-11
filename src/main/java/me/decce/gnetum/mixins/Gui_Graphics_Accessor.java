@@ -5,7 +5,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 //? >=1.21.10 {
+//? >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///? } else {
 import com.mojang.blaze3d.pipeline.RenderPipeline;
+//? }
 import com.mojang.blaze3d.textures.GpuSampler;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.gui.render.state.GuiRenderState;
@@ -22,7 +26,11 @@ public interface Gui_Graphics_Accessor // Named with _ because we use stonecutte
 	//? <26 {
 			(value = "submitBlit")
 	//? }
+	//? >=26.4 {
+	/*void invokeInnerBlit(GuiPipeline pipeline,
+	*///? } else {
 	void invokeInnerBlit(RenderPipeline pipeline,
+	//? }
 	                     GpuTextureView textureView,
 	                     GpuSampler sampler,
 	                     int x0,

@@ -11,9 +11,37 @@ import net.minecraft.client.gui.render.GuiRenderer;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //? }
 
-//? >=1.21.10 {
+//? >=26.4 {
+/*@Mixin(GuiRenderer.class)
+public class GuiRendererScissorMixin {
+	@Inject(method = "tryEnableScissor", at = @At("HEAD"), cancellable = true)
+	private void gnetum$tryScissorInGuiSpace(ScreenRectangle rectangle, RenderPass renderPass, CallbackInfoReturnable<Boolean> cir) {
+		if (!Gnetum.flushing || !Gnetum.config.downscale.get()) {
+			return;
+		}
+		var window = Minecraft.getInstance().getWindow();
+		int width = window.getGuiScaledWidth();
+		int height = window.getGuiScaledHeight();
+		int left = Math.max(0, rectangle.left());
+		int top = Math.max(0, rectangle.top());
+		int right = Math.min(rectangle.right(), width);
+		int bottom = Math.min(rectangle.bottom(), height);
+		int rWidth = Math.max(0, (int)(right - left));
+		int rHeight = Math.max(0, (int)(bottom - top));
+		if (rWidth != 0 && rHeight != 0) {
+		renderPass.enableScissor(left, height - bottom, rWidth, rHeight);
+				cir.setReturnValue(true);
+				cir.cancel();
+		} else {
+				cir.setReturnValue(false);
+			cir.cancel();
+		}
+	}
+}
+*///? } else if >=1.21.10 {
 @Mixin(GuiRenderer.class)
 public class GuiRendererScissorMixin {
 	@Inject(method = "enableScissor", at = @At("HEAD"), cancellable = true)
