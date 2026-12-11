@@ -28,9 +28,17 @@ public class RootLayerMixin {
 	*///? } else {
 	@WrapMethod(method = "render")
 	//? }
+	//? >=26.4 {
+	/*public void gnetum$wrapRender(GuiGraphics context, HudElement vanillaElement, Operation<Void> original) {
+	*///? } else {
 	public void gnetum$wrapRender(GuiGraphics context, DeltaTracker tickCounter, HudElement vanillaElement, Operation<Void> original) {
+	//? }
 		if (!Gnetum.config.isEnabled() || !Gnetum.rendering) {
+			//? >=26.4 {
+			/*original.call(context, vanillaElement);
+			*///? } else {
 			original.call(context, tickCounter, vanillaElement);
+			//? }
 			return;
 		}
 		var thisLayer = (HudElementRegistryImpl.RootLayer)(Object)this;
@@ -43,7 +51,9 @@ public class RootLayerMixin {
 						continue;
 					}
 					element.begin();
-					//? >26 {
+					//? >=26.4 {
+					/*layer.element(vanillaElement).extractRenderState(context);
+					*///? } else >26 {
 					/*layer.element(vanillaElement).extractRenderState(context, tickCounter);
 					*///? } else {
 					layer.element(vanillaElement).render(context, tickCounter);
@@ -59,7 +69,11 @@ public class RootLayerMixin {
 				return;
 			}
 			element.begin();
+			//? >=26.4 {
+			/*original.call(context, vanillaElement);
+			*///? } else {
 			original.call(context, tickCounter, vanillaElement);
+			//? }
 			element.end();
 		}
 	}

@@ -79,11 +79,19 @@ public class HudMixin {
 	*///? } else {
 	@WrapMethod(method = "render")
 	//? }
+	//? >=26.4 {
+	/*private void gnetum$wrapHudRender(GuiGraphics guiGraphics, Operation<Void> original) {
+	*///? } else {
 	private void gnetum$wrapHudRender(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Operation<Void> original) {
+	//? }
 		if (!Gnetum.config.isEnabled()) {
 			//? >=1.21.10
 			AutoDisable.begin(AutoDisable.HUD);
+			//? >=26.4 {
+			/*original.call(guiGraphics);
+			*///? } else {
 			original.call(guiGraphics, deltaTracker);
+			//? }
 			//? >=1.21.10
 			AutoDisable.end(AutoDisable.HUD);
 			return;
@@ -109,8 +117,11 @@ public class HudMixin {
 
 		Gnetum.rendering = true;
 
-		//? >=1.21.10
+		//? >=26.4 {
+		/*original.call(guiGraphics);
+		*///? } else if >=1.21.10 {
 		original.call(guiGraphics, deltaTracker);
+		//? }
 		//? <=1.20.4 {
 		/*gnetum$renderVanillaHuds(CachedElement::shouldRenderAsCached);
 		gnetum$renderFabricHuds(guiGraphics, deltaTracker);
@@ -130,12 +141,20 @@ public class HudMixin {
 
 		//? xaerominimap {
 		VersionCompatUtil.profilerPopPush("uncached");
+		//? >=26.4 {
+		/*XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, guiGraphics.deltaTracker());
+		*///? } else {
 		XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, deltaTracker);
+		//? }
 		//? }
 		if (Gnetum.framebuffers().needsCatchUp()) {
 			//? >=1.21.10
 			StatefulHudHandler.dropDeferredSubmission();
+			//? >=26.4 {
+			/*original.call(guiGraphics);
+			*///? } else {
 			original.call(guiGraphics, deltaTracker);
+			//? }
 		} else {
 			VersionCompatUtil.profilerPopPush("uncached");
 			//? >=1.21.10

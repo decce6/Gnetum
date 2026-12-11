@@ -20,8 +20,13 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
+//? >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///? }
 //? >=26.2 {
-/*import com.mojang.blaze3d.GpuFormat;
+/*//? <26.4 {
+/^import com.mojang.blaze3d.GpuFormat;
+^///? }
 import net.minecraft.client.renderer.BindGroupLayouts;
 import com.mojang.blaze3d.PrimitiveTopology;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
@@ -63,7 +68,11 @@ public class FramebufferBlitter {
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+            //? >=26.4 {
+            /^.withColorTargetState(new ColorTargetState(Optional.of(GNETUM_FBO_BLEND), ColorTargetState.WRITE_COLOR))
+            ^///? } else {
             .withColorTargetState(new ColorTargetState(Optional.of(GNETUM_FBO_BLEND), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+            //? }
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             *///? } else if >=26 {
             /*.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
@@ -121,6 +130,12 @@ public class FramebufferBlitter {
             .withVertexShader("core/position_tex")
             .withFragmentShader(Identifier.parse(POSITION_TEX_SHADER))
             .build();
+    //? >=26.4 {
+    /*public static final GuiPipeline FAST_BLIT_GUI = GuiPipeline.of(() -> FAST_BLIT);
+    public static final GuiPipeline BLIT_GUI = GuiPipeline.of(() -> BLIT);
+    public static final GuiPipeline DOWNSCALED_FAST_BLIT_GUI = GuiPipeline.of(() -> DOWNSCALED_FAST_BLIT);
+    public static final GuiPipeline DOWNSCALED_BLIT_GUI = GuiPipeline.of(() -> DOWNSCALED_BLIT);
+    *///? }
 
     public static boolean isBlitPipeline(RenderPipeline pipeline) {
         return pipeline == FAST_BLIT || pipeline == BLIT || pipeline == DOWNSCALED_FAST_BLIT || pipeline == DOWNSCALED_BLIT;
@@ -129,7 +144,11 @@ public class FramebufferBlitter {
     public static void blit(RenderTarget source, GuiGraphics guiGraphics) {
         if (Gnetum.config.downscale.get()) {
             ((Gui_Graphics_Accessor) guiGraphics).invokeInnerBlit(
+                    //? >=26.4 {
+                    /*Gnetum.config.fastFboBlit.get() ? DOWNSCALED_FAST_BLIT_GUI : DOWNSCALED_BLIT_GUI,
+                    *///? } else {
                     Gnetum.config.fastFboBlit.get() ? DOWNSCALED_FAST_BLIT : DOWNSCALED_BLIT,
+                    //? }
                     source.getColorTextureView(),
                     RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST),
                     0,
@@ -158,9 +177,15 @@ public class FramebufferBlitter {
         }
 
         @Override
+        //? >=26.4 {
+        /*public GuiPipeline pipeline() {
+            return Gnetum.config.fastFboBlit.get() ? FAST_BLIT_GUI : BLIT_GUI;
+        }
+        *///? } else {
         public RenderPipeline pipeline() {
             return Gnetum.config.fastFboBlit.get() ? FAST_BLIT : BLIT;
         }
+        //? }
 
         @Override
         public TextureSetup textureSetup() {

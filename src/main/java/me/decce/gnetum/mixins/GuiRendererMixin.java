@@ -5,6 +5,7 @@ import org.spongepowered.asm.mixin.Mixin;
 //? >=1.21.10 {
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderPass;
 import me.decce.gnetum.AutoDisable;
@@ -38,7 +39,9 @@ public class GuiRendererMixin {
 	@Unique
 	private boolean gnetum$drawingBlit;
 
-	//? >=26.3 {
+	//? >=26.4 {
+	/*@ModifyExpressionValue(method = "executeDraw", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer$Draw;pipeline()Lcom/mojang/blaze3d/pipeline/RenderPipeline;"))
+	*///? } else >=26.3 {
 	/*@ModifyArg(method = "executeDraw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
 	*///? } else {
 	@ModifyArg(method = "executeDraw", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderPass;setPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V"))

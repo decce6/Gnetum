@@ -67,7 +67,11 @@ public class GuiRenderStateMixin {
 			ci.cancel();
 			return;
 		}
+		//? >=26.4 {
+		/*var pipeline = state.pipeline().pipeline();
+		*///? } else {
 		var pipeline = state.pipeline();
+		//? }
 		//? >= 26.3 {
 		/*var colorTargetStates = pipeline.getColorTargetStates();
 		for (var colorTargetState : colorTargetStates) {
@@ -105,7 +109,9 @@ public class GuiRenderStateMixin {
 					/*$src_factor ONE*/ SourceFactor.ONE
 					,/*$dest_factor ONE_MINUS_SRC_ALPHA*/ DestFactor.ONE_MINUS_SRC_ALPHA
 			);
-			//? >=26.3 {
+			//? >=26.4 {
+			/*pipelineAccessor.setColorTargetStates(pipelineAccessor.getColorTargetStates().stream().map(s -> new ColorTargetState(Optional.of(replacementBlend), s.writeMask())).toList());
+			*///? } else >=26.3 {
 			/*pipelineAccessor.setColorTargetStates(pipelineAccessor.getColorTargetStates().stream().map(s -> new ColorTargetState(Optional.of(replacementBlend), s.format(), s.writeMask())).toList());
 			*///? } else >=26.2 {
 			/*pipelineAccessor.setColorTargetStates(new ColorTargetState[] { new ColorTargetState(Optional.of(replacementBlend), GpuFormat.RGBA8_UNORM, pipeline.getColorTargetState().writeMask()) } );
