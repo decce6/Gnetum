@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 //? >=1.21.10 {
+import me.decce.gnetum.versioned.OversizedItemRenderers;
 import org.joml.Matrix3x2f;
 //? } else {
 /*import org.joml.Matrix4f;
@@ -77,6 +78,8 @@ public class Gnetum {
 		Distributor.resolve();
 		framebuffers().swapFramebuffers();
 		HudDeltaTracker.reset();
+		//? >=1.21.10
+		OversizedItemRenderers.clearUnused();
 	}
 
 	public static void checkForPoseCatchUp(GuiGraphics guiGraphics) {
