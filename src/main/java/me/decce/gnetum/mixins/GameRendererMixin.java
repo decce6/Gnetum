@@ -116,8 +116,10 @@ public class GameRendererMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	//? }
 	private void gnetum$updateScreenCatchup(CallbackInfo ci) {
-		if (!Gnetum.config.isEnabled()) {
+		if (!Gnetum.config.isEnabled() || Minecraft.getInstance().level == null) {
 			OversizedItemRenderers.closeAll();
+		}
+		if (!Gnetum.config.isEnabled()) {
 			return;
 		}
 
