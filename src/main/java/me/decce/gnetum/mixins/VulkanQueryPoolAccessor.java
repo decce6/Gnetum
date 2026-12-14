@@ -2,9 +2,9 @@ package me.decce.gnetum.mixins;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//? >=26.2 {
+//? if >=26.2 {
 /*import org.spongepowered.asm.mixin.gen.Accessor;
-//? >=26.3 {
+//? if >=26.3 {
 /^import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanQueryPool;
 ^///? } else {
