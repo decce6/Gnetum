@@ -40,7 +40,6 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import static me.decce.gnetum.hud.SharedValues.guiGraphics;
 *///? }
 //? >=1.21.10 {
-import me.decce.gnetum.versioned.OversizedItemRenderers;
 import me.decce.gnetum.versioned.StatefulHudHandler;
 import org.joml.Matrix3x2f;
 //?}
@@ -116,9 +115,6 @@ public class GameRendererMixin {
 	@Inject(method = "render", at = @At("HEAD"))
 	//? }
 	private void gnetum$updateScreenCatchup(CallbackInfo ci) {
-		if (!Gnetum.config.isEnabled() || Minecraft.getInstance().level == null) {
-			OversizedItemRenderers.closeAll();
-		}
 		if (!Gnetum.config.isEnabled()) {
 			return;
 		}

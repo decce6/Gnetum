@@ -184,6 +184,8 @@ public class Gnetum {
 	public static void reset() {
 		FPS_COUNTER.reset();
 		AutoDisable.reset();
+		//? >=1.21.10
+		OversizedItemRenderers.closeAll();
 		framebuffers().resize();
 		framebuffers().markForCatchUp();
 	}
