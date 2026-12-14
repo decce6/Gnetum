@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.7.0
+
+- Updated to 26.4
+- Added a new option called "Auto-Disable If Slower" which detects whether Gnetum causes additional GPU load that reduces the FPS, and temporarily disables Gnetum in such scenarios
+
 ## 4.6.5
 
 - Fixed game crash when the config file is empty. (Thanks @saadndm!)
