@@ -161,14 +161,22 @@ public class HudMixin {
 	}
 
 	//? neoforge {
-	/*//? if >26 {
+	/*//? if >=26.4 {
+	/^@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/GuiLayerManager;render(Lnet/minecraft/client/gui/GuiGraphics;)V"))
+	private void gnetum$wrapInnerHudRender(GuiLayerManager instance, GuiGraphics guiGraphics, Operation<Void> original) {
+	^///? } elif >26 {
 	/^@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/GuiLayerManager;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
+	private void gnetum$wrapInnerHudRender(GuiLayerManager instance, GuiGraphics guiGraphics, DeltaTracker partialTick, Operation<Void> original) {
 	^///? } else {
 	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/GuiLayerManager;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
-	//? }
 	private void gnetum$wrapInnerHudRender(GuiLayerManager instance, GuiGraphics guiGraphics, DeltaTracker partialTick, Operation<Void> original) {
+	//? }
 		if (!Gnetum.rendering) {
+			//? >=26.4 {
+			/^original.call(instance, guiGraphics);
+			^///? } else {
 			original.call(instance, guiGraphics, partialTick);
+			//? }
 			return;
 		}
 		if (Gnetum.pass == 1) {
@@ -180,7 +188,11 @@ public class HudMixin {
 			rightHeight = gnetum$currentRightHeight;
 		}
 
+		//? >=26.4 {
+		/^original.call(instance, guiGraphics);
+		^///? } else {
 		original.call(instance, guiGraphics, partialTick);
+		//? }
 
 		if (Gnetum.pass > 0) {
 			gnetum$currentLeftHeight = leftHeight;

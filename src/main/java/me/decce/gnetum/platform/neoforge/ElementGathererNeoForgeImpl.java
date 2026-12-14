@@ -7,7 +7,7 @@ import me.decce.gnetum.Constants;
 import me.decce.gnetum.VersionCompatUtil;
 import me.decce.gnetum.compat.neoforge.EventBusAccessor;
 import me.decce.gnetum.mixins.neoforge.HudAccessor;
-import me.decce.gnetum.mixins.neoforge.GuiLayerManagerAccessor;
+import me.decce.gnetum.mixins.neoforge.Gui_Layer_Manager_Accessor;
 import me.decce.gnetum.platform.ElementGatherer;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.EventBus;
@@ -31,7 +31,7 @@ public class ElementGathererNeoForgeImpl extends ElementGatherer {
 		var hud = mc.gui;
 		//? }
 		var layerManager = ((HudAccessor)hud).getLayerManager();
-		var layers = ((GuiLayerManagerAccessor) layerManager).getLayers();
+		var layers = ((Gui_Layer_Manager_Accessor) layerManager).getLayers();
 		for (var layer : layers) {
 			var name = VersionCompatUtil.stringValueOf(layer.name());
 			map.putIfAbsent(name, new CachedElement(name));

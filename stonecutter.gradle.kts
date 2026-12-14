@@ -67,6 +67,14 @@ stonecutter parameters {
         replace("com.mojang.blaze3d.pipeline.ColorTargetState", "com.mojang.renderpearl.api.pipeline.ColorTargetState")
         replace("com.mojang.blaze3d.pipeline.DepthStencilState", "com.mojang.renderpearl.api.pipeline.DepthStencilState")
     }
+    replacements.string(current.parsed >= "26.4") {
+        replace("net.neoforged.neoforge.client.gui.GuiLayerManager", "net.neoforged.neoforge.client.gui.HudLayerManager")
+        replace("GuiLayerManager", "HudLayerManager")
+        replace("net.neoforged.neoforge.client.event.RenderGuiLayerEvent", "net.neoforged.neoforge.client.event.RenderHudLayerEvent")
+        replace("RenderGuiLayerEvent", "RenderHudLayerEvent")
+        replace("net.neoforged.neoforge.client.event.RenderGuiEvent", "net.neoforged.neoforge.client.event.RenderHudEvent")
+        replace("RenderGuiEvent", "RenderHudEvent")
+    }
     replacements.string(
         node.project.hasProperty("deps.sodium_legacy.old_namespace")
             && node.project.property("deps.sodium_legacy.old_namespace") == "true") {
