@@ -24,8 +24,9 @@ public class GlStateManagerMixin {
 
     @Inject(method = "_drawElements", at = @At("HEAD"))
     private static void gnetum$drawElements(int mode, int count, int type, long indices, CallbackInfo ci) {
-        if (Gnetum.rendering && !Gnetum.isCurrentElementUncached()) {
-            Gnetum.markDrewIntoCache();
+        var element = Gnetum.currentElement;
+        if (Gnetum.rendering && element != null && !element.isUncached() && FramebufferTracker.getCurrentlyBoundFbo() == Gnetum.framebuffers().back().frameBufferId) {
+            element.drewIntoCache = true;
         }
     }
 

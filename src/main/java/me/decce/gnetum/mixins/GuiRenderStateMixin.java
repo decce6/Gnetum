@@ -41,7 +41,7 @@ public class GuiRenderStateMixin {
 			ci.cancel();
 			return;
 		}
-		Gnetum.markDrewIntoCache();
+		if (state.bounds() != null) Gnetum.markDrewIntoCache();
 	}
 
 	@Inject(method = "submitText", at = @At("HEAD"), cancellable = true)
@@ -69,7 +69,7 @@ public class GuiRenderStateMixin {
 			ci.cancel();
 			return;
 		}
-		Gnetum.markDrewIntoCache();
+		if (state.bounds() != null) Gnetum.markDrewIntoCache();
 		//? >=26.4 {
 		/*var pipeline = state.pipeline().pipeline();
 		*///? } else {
