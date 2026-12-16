@@ -22,6 +22,8 @@ import com.mojang.blaze3d.vulkan.VulkanQueryPool;
 *///? } else {
 import org.lwjgl.opengl.GL;
 //? }
+//? >=1.21.5 <26.2
+import com.mojang.blaze3d.systems.RenderSystem;
 //? >=1.21.10
 import com.mojang.blaze3d.systems.RenderPass;
 
@@ -51,6 +53,12 @@ public class GpuTimer {
 				int bits = pool instanceof VulkanQueryPool ? vulkanCounterBits(((VulkanQueryPoolAccessor) pool).getDevice())
 						: pool instanceof GlQueryPool ? glCounterBits() : 64;
 				*///? } else {
+				//? >=1.21.5 {
+				if (!"OpenGL".equals(RenderSystem.getDevice().getBackendName())) {
+					Gnetum.LOGGER.info("GPU timestamps need the OpenGL backend, measuring CPU time only");
+					return false;
+				}
+				//? }
 				var caps = GL.getCapabilities();
 				if (!caps.OpenGL33 && !caps.GL_ARB_timer_query) {
 					Gnetum.LOGGER.info("GPU timestamps are not supported, measuring CPU time only");
