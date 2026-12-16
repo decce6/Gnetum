@@ -20,8 +20,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //$ import_delta_tracker
 import net.minecraft.client.DeltaTracker;
-
-//? >=26.2 {
+//? if >=26.2 {
 /*import net.minecraft.client.gui.Hud;
 *///? } else {
 import net.minecraft.client.gui.Gui;
@@ -74,16 +73,27 @@ public class HudMixin {
 
 
     //? if >=1.21.10 || <=1.20.4 {
-	//? if >26 {
+    //? if >=26.4 {
 	/*@WrapMethod(method = "extractRenderState")
+	private void gnetum$wrapHudRender(GuiGraphics guiGraphics, Operation<Void> original) {
+	*///? } elif >26 {
+	/*@WrapMethod(method = "extractRenderState")
+	private void gnetum$wrapHudRender(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Operation<Void> original) {
 	*///? } else {
 	@WrapMethod(method = "render")
-	//? }
 	private void gnetum$wrapHudRender(GuiGraphics guiGraphics, DeltaTracker deltaTracker, Operation<Void> original) {
+	//? }
+	    Runnable callOriginal = () -> original.call(
+		    //? >=26.4 {
+            /*guiGraphics
+		    *///? } else {
+		    guiGraphics, deltaTracker
+		    //? }
+		);
 		if (!Gnetum.config.isEnabled()) {
 			//? >=1.21.10
 			AutoDisable.begin(AutoDisable.HUD);
-			original.call(guiGraphics, deltaTracker);
+			callOriginal.run();
 			//? >=1.21.10
 			AutoDisable.end(AutoDisable.HUD);
 			return;
@@ -109,16 +119,13 @@ public class HudMixin {
 
 		Gnetum.rendering = true;
 
-		//? >=1.21.10
-		original.call(guiGraphics, deltaTracker);
+		//? if >=1.21.10 {
+		callOriginal.run();
+		//? }
 		//? <=1.20.4 {
 		/*gnetum$renderVanillaHuds(CachedElement::shouldRenderAsCached);
 		gnetum$renderFabricHuds(guiGraphics, deltaTracker);
 		*///? }
-
-		//? neoforge {
-
-		//? }
 
 		if (Gnetum.pass > 0) {
 			VersionCompatUtil.flush(guiGraphics);
@@ -130,12 +137,16 @@ public class HudMixin {
 
 		//? xaerominimap {
 		VersionCompatUtil.profilerPopPush("uncached");
+		//? >=26.4 {
+		/*XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, guiGraphics.deltaTracker());
+		*///? } else {
 		XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, deltaTracker);
+		//? }
 		//? }
 		if (Gnetum.framebuffers().needsCatchUp()) {
 			//? >=1.21.10
 			StatefulHudHandler.dropDeferredSubmission();
-			original.call(guiGraphics, deltaTracker);
+			callOriginal.run();
 		} else {
 			VersionCompatUtil.profilerPopPush("uncached");
 			//? >=1.21.10
@@ -150,14 +161,22 @@ public class HudMixin {
 	}
 
 	//? neoforge {
-	/*//? if >26 {
+	/*//? if >=26.4 {
+	/^@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/GuiLayerManager;render(Lnet/minecraft/client/gui/GuiGraphics;)V"))
+	private void gnetum$wrapInnerHudRender(GuiLayerManager instance, GuiGraphics guiGraphics, Operation<Void> original) {
+	^///? } elif >26 {
 	/^@WrapOperation(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/GuiLayerManager;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
+	private void gnetum$wrapInnerHudRender(GuiLayerManager instance, GuiGraphics guiGraphics, DeltaTracker partialTick, Operation<Void> original) {
 	^///? } else {
 	@WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/neoforged/neoforge/client/gui/GuiLayerManager;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
-	//? }
 	private void gnetum$wrapInnerHudRender(GuiLayerManager instance, GuiGraphics guiGraphics, DeltaTracker partialTick, Operation<Void> original) {
+	//? }
 		if (!Gnetum.rendering) {
+			//? >=26.4 {
+			/^original.call(instance, guiGraphics);
+			^///? } else {
 			original.call(instance, guiGraphics, partialTick);
+			//? }
 			return;
 		}
 		if (Gnetum.pass == 1) {
@@ -169,7 +188,11 @@ public class HudMixin {
 			rightHeight = gnetum$currentRightHeight;
 		}
 
+		//? >=26.4 {
+		/^original.call(instance, guiGraphics);
+		^///? } else {
 		original.call(instance, guiGraphics, partialTick);
+		//? }
 
 		if (Gnetum.pass > 0) {
 			gnetum$currentLeftHeight = leftHeight;

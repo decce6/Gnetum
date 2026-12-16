@@ -21,6 +21,9 @@ import net.minecraft.resources.Identifier;
 
 import java.util.Optional;
 
+//? >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///? }
 //? >=26.2 {
 /*import com.mojang.blaze3d.GpuFormat;
 import net.minecraft.client.renderer.BindGroupLayouts;
@@ -56,7 +59,12 @@ public class FramebufferBlitter {
     );
     public static final RenderPipeline.Snippet SNIPPET = RenderPipeline.builder()
             //? >=26.2 {
-            /*//? >=26.3 {
+            /*//? >=26.4 {
+            /^.withColorTargetState(new ColorTargetState(Optional.of(GNETUM_FBO_BLEND), ColorTargetState.WRITE_COLOR))
+            ^///? } else {
+            .withColorTargetState(new ColorTargetState(Optional.of(GNETUM_FBO_BLEND), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
+            //? }
+            //? >=26.3 {
             /^.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             ^///? } else {
             .withBindGroupLayout(BindGroupLayouts.MATRICES_PROJECTION)
@@ -64,7 +72,6 @@ public class FramebufferBlitter {
             .withBindGroupLayout(BindGroupLayouts.GLOBALS)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
-            .withColorTargetState(new ColorTargetState(Optional.of(GNETUM_FBO_BLEND), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_COLOR))
             .withDepthStencilState(new DepthStencilState(CompareOp.ALWAYS_PASS, false))
             *///? } else if >=26 {
             /*.withUniform("DynamicTransforms", UniformType.UNIFORM_BUFFER)
@@ -122,6 +129,12 @@ public class FramebufferBlitter {
             .withVertexShader("core/position_tex")
             .withFragmentShader(Identifier.parse(POSITION_TEX_SHADER))
             .build();
+    //? >=26.4 {
+    /*public static final GuiPipeline GUI_FAST_BLIT = GuiPipeline.of(() -> FAST_BLIT);
+    public static final GuiPipeline GUI_BLIT = GuiPipeline.of(() -> BLIT);
+    public static final GuiPipeline GUI_QUAD_FAST_BLIT = GuiPipeline.of(() -> QUAD_FAST_BLIT);
+    public static final GuiPipeline GUI_QUAD_BLIT = GuiPipeline.of(() -> QUAD_BLIT);
+    *///? }
 
     public static boolean isBlitPipeline(RenderPipeline pipeline) {
         return pipeline == FAST_BLIT || pipeline == BLIT || pipeline == QUAD_FAST_BLIT || pipeline == QUAD_BLIT;
@@ -173,9 +186,15 @@ public class FramebufferBlitter {
         }
 
         @Override
+        //? >=26.4 {
+        /*public GuiPipeline pipeline() {
+            return Gnetum.config.fastFboBlit.get() ? GUI_QUAD_FAST_BLIT : GUI_QUAD_BLIT;
+        }
+        *///? } else {
         public RenderPipeline pipeline() {
             return Gnetum.config.fastFboBlit.get() ? QUAD_FAST_BLIT : QUAD_BLIT;
         }
+        //? }
 
         @Override
         public TextureSetup textureSetup() {
@@ -204,9 +223,15 @@ public class FramebufferBlitter {
         }
 
         @Override
+        //? >=26.4 {
+        /*public GuiPipeline pipeline() {
+            return Gnetum.config.fastFboBlit.get() ? GUI_FAST_BLIT : GUI_BLIT;
+        }
+        *///? } else {
         public RenderPipeline pipeline() {
             return Gnetum.config.fastFboBlit.get() ? FAST_BLIT : BLIT;
         }
+        //? }
 
         @Override
         public TextureSetup textureSetup() {

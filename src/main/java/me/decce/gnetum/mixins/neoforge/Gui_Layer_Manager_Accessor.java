@@ -9,7 +9,7 @@ import java.util.List;
 
 @SuppressWarnings("UnstableApiUsage")
 @Mixin(value = GuiLayerManager.class, remap = false)
-public interface GuiLayerManagerAccessor {
+public interface Gui_Layer_Manager_Accessor { // prevents renaming by stonecutter
 	@Accessor
 	List<GuiLayerManager.NamedLayer> getLayers();
 }

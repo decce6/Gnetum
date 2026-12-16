@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.7.0
+
+- Updated to 26.4
+- Added a new option called "Auto-Disable If Slower" which detects whether Gnetum causes additional GPU load that reduces the FPS, and temporarily disables Gnetum in such scenarios
+
+## 4.6.5
+
+- Fixed game crash when the config file is empty. (Thanks @saadndm!)
+
+## 4.6.4
+
+- Fixed info bar foreground flickering with latest Fabric API
+  - Not backwards compatible - make sure to use the latest version of Fabric API!
+- Made several small changes that slightly reduce the memory footprint
+
 ## 4.6.3
 
 Hotfix for a regression in 4.6.2 which caused in-game waypoint icon skewing with JourneyMap.

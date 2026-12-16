@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
 import me.decce.gnetum.util.AnyBooleanValue;
+import me.decce.gnetum.util.TriStateBoolean;
 import me.decce.gnetum.util.TwoStateBoolean;
 import net.minecraft.client.Minecraft;
 
@@ -43,7 +44,7 @@ public class GnetumConfig {
     private static String lastCostSettings;
 
     public TwoStateBoolean enabled = new TwoStateBoolean(AnyBooleanValue.ON);
-    public TwoStateBoolean autoDisable = new TwoStateBoolean(AnyBooleanValue.ON);
+    public TriStateBoolean autoDisable = new TriStateBoolean(AnyBooleanValue.AUTO, false);
     public TwoStateBoolean showHudFps = new TwoStateBoolean(AnyBooleanValue.ON);
     public TwoStateBoolean downscale = new TwoStateBoolean(AnyBooleanValue.OFF);
     public TwoStateBoolean fastFboBlit = new TwoStateBoolean(AnyBooleanValue.ON);
@@ -68,6 +69,7 @@ public class GnetumConfig {
             String json = Files.readString(PATH);
             Gson gson = new Gson();
             GnetumConfig config = gson.fromJson(json, GnetumConfig.class);
+            if (config == null) return createDefault();
             config.validate();
             return config;
         } catch (IOException e) {
