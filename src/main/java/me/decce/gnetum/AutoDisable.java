@@ -10,7 +10,6 @@ public class AutoDisable {
 	public static final int HUD = 2;
 
 	private static final long WINDOW_NANOS = 1_000_000_000L;
-	private static final long MAX_WINDOW_NANOS = 10_000_000_000L;
 	private static final int MIN_CYCLES = 5;
 	private static final int AGREEING_WINDOWS = 3;
 	private static final long MARGIN_NANOS = 20_000L;
@@ -141,12 +140,10 @@ public class AutoDisable {
 		}
 		if (windowEnd < 0) {
 			frames++;
-			if (VersionCompatUtil.hasVisibleToasts() || suppressed && VersionCompatUtil.isDebugOverlayVisible()
-					&& Gnetum.getElement(Constants.DEBUG_OVERLAY).isUncached()) {
+			if (VersionCompatUtil.hasVisibleToasts()) {
 				windowDirty = true;
 			}
-			long elapsed = now - windowStart;
-			if (elapsed < WINDOW_NANOS || !suppressed && cycles < MIN_CYCLES && elapsed < MAX_WINDOW_NANOS) {
+			if (now - windowStart < WINDOW_NANOS) {
 				return;
 			}
 			windowEnd = now;
