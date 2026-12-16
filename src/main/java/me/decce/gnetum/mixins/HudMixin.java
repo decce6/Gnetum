@@ -222,10 +222,17 @@ public class HudMixin {
 	//? }
 	private void gnetum$render$tail(CallbackInfo ci) {
 		// If we cache these unknown elements, make sure they only render once through all passes
-		if (!Gnetum.rendering || Gnetum.pass == Gnetum.config.getNumberOfPasses()) {
+		if (!Gnetum.rendering) {
 			return;
 		}
-		if (!Gnetum.getUnknownElement().isUncached()) {
+		boolean cached = !Gnetum.getUnknownElement().isUncached();
+		if (Gnetum.pass == Gnetum.config.getNumberOfPasses()) {
+			if (cached) {
+				StatefulHudHandler.reachedCachedElement();
+			}
+			return;
+		}
+		if (cached) {
 			ci.cancel();
 		}
 	}

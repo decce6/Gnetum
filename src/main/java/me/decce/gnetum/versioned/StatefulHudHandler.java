@@ -43,7 +43,8 @@ public class StatefulHudHandler {
 
 	private static void submit(GuiGraphics guiGraphics, int from, int to) {
 		var state = ((Gui_Graphics_Accessor)guiGraphics).getGuiRenderState();
-		for (var submission : deferredSubmissions.subList(from, to)) {
+		for (int i = from; i < to; i++) {
+			var submission = deferredSubmissions.get(i);
 			//TODO: optimize ?
 			switch (submission) {
 				case GuiElementRenderState gui -> state.submitGuiElement(gui);
