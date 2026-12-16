@@ -9,6 +9,7 @@ public class CachedElement {
 	public static final int RECORDED_TIME = 5;
     public TriStateBoolean enabled;
 	transient int pass = 1;
+	public transient boolean drewIntoCache;
 	transient final double[] time = new double[RECORDED_TIME];
 	transient final String name;
 	private transient double timeBegin;
@@ -32,6 +33,7 @@ public class CachedElement {
 	public void begin() {
 		timeBegin = Gnetum.time().get();
 		Gnetum.currentElement = this;
+		drewIntoCache = false;
 	}
 
 	public void end() {
@@ -49,7 +51,7 @@ public class CachedElement {
 			return true;
 		}
 		//? >=1.21.10
-		StatefulHudHandler.reachedCachedElement();
+		if (drewIntoCache) StatefulHudHandler.reachedCachedElement();
 		return Gnetum.pass == pass;
 	}
 

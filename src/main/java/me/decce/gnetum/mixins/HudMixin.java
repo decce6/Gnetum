@@ -248,14 +248,17 @@ public class HudMixin {
 		if (!Gnetum.rendering) {
 			return;
 		}
-		boolean cached = !Gnetum.getUnknownElement().isUncached();
-		if (Gnetum.pass == Gnetum.config.getNumberOfPasses()) {
-			if (cached) {
-				StatefulHudHandler.reachedCachedElement();
-			}
+		var unknown = Gnetum.getUnknownElement();
+		if (unknown.isUncached()) {
 			return;
 		}
-		if (cached) {
+		if (unknown.drewIntoCache) {
+			StatefulHudHandler.reachedCachedElement();
+		}
+		if (Gnetum.pass == Gnetum.config.getNumberOfPasses()) {
+			// Only this pass runs the injections after this one, so they set it again if they draw
+			unknown.drewIntoCache = false;
+		} else {
 			ci.cancel();
 		}
 	}

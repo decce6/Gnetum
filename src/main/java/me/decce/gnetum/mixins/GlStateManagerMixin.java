@@ -22,6 +22,13 @@ public class GlStateManagerMixin {
         }
     }
 
+    @Inject(method = "_drawElements", at = @At("HEAD"))
+    private static void gnetum$drawElements(int mode, int count, int type, long indices, CallbackInfo ci) {
+        if (Gnetum.rendering && !Gnetum.isCurrentElementUncached()) {
+            Gnetum.markDrewIntoCache();
+        }
+    }
+
     @Inject(method = "_blendFunc(II)V", at = @At("HEAD"), cancellable = true)
     private static void gnetum$blendFunc(int srcFactor, int dstFactor, CallbackInfo ci) {
         if (Gnetum.rendering) {
