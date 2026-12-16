@@ -28,7 +28,7 @@ import java.util.List;
 
 @SuppressWarnings("UnstableApiUsage")
 @Mixin(value = GuiLayerManager.class, remap = false)
-public class GuiLayerManagerMixin {
+public class Gui_Layer_Manager_Mixin { // prevents renaming by stonecutter
 	@Shadow
 	@Final
 	private List<GuiLayerManager.NamedLayer> layers;
@@ -44,7 +44,11 @@ public class GuiLayerManagerMixin {
 	}
 
 	@Inject(method = "renderInner", at = @At("HEAD"), cancellable = true)
+	//? >=26.4 {
+	/^private void gnetum$renderInner(GuiGraphics guiGraphics, CallbackInfo ci) {
+	^///? } else {
 	private void gnetum$renderInner(GuiGraphics guiGraphics, DeltaTracker partialTick, CallbackInfo ci) {
+	//? }
 		if (!Gnetum.rendering) {
 			return;
 		}
@@ -53,10 +57,17 @@ public class GuiLayerManagerMixin {
 			var element = Gnetum.getElement(layer.name());
 			if (element.shouldRender()) {
 				element.begin();
+				//? >=26.4 {
+				/^if (!NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Pre(guiGraphics, layer.name(), layer.layer())).isCanceled()) {
+					layer.layer().render(guiGraphics);
+					NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Post(guiGraphics, layer.name(), layer.layer()));
+				}
+				^///? } else {
 				if (!NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Pre(guiGraphics, partialTick, layer.name(), layer.layer())).isCanceled()) {
 					layer.layer().render(guiGraphics, partialTick);
 					NeoForge.EVENT_BUS.post(new RenderGuiLayerEvent.Post(guiGraphics, partialTick, layer.name(), layer.layer()));
 				}
+				//? }
 				element.end();
 			}
 		}

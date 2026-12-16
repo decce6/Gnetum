@@ -2,7 +2,7 @@ package me.decce.gnetum.mixins.fabric;
 
 import org.spongepowered.asm.mixin.Mixin;
 
-//? fabric && >=1.21.10 {
+//? if fabric && >=1.21.10 {
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import me.decce.gnetum.Gnetum;
@@ -23,14 +23,22 @@ public class RootLayerMixin {
 	@Final
 	private Identifier id;
 
-	//? > 26 {
+	//? if >=26.4 {
 	/*@WrapMethod(method = "extractRenderState")
+	public void gnetum$wrapRender(GuiGraphics context, HudElement vanillaElement, Operation<Void> original) {
+	*///? } elif >=26 {
+	/*@WrapMethod(method = "extractRenderState")
+	public void gnetum$wrapRender(GuiGraphics context, DeltaTracker tickCounter, HudElement vanillaElement, Operation<Void> original) {
 	*///? } else {
 	@WrapMethod(method = "render")
-	//? }
 	public void gnetum$wrapRender(GuiGraphics context, DeltaTracker tickCounter, HudElement vanillaElement, Operation<Void> original) {
+	//? }
 		if (!Gnetum.config.isEnabled() || !Gnetum.rendering) {
+			//? if >=26.4 {
+			/*original.call(context, vanillaElement);
+			*///? } else {
 			original.call(context, tickCounter, vanillaElement);
+			//? }
 			return;
 		}
 		var thisLayer = (HudElementRegistryImpl.RootLayer)(Object)this;
@@ -43,7 +51,9 @@ public class RootLayerMixin {
 						continue;
 					}
 					element.begin();
-					//? >26 {
+					//? if >=26.4 {
+					/*layer.element(vanillaElement).extractRenderState(context);
+					*///? } elif >=26 {
 					/*layer.element(vanillaElement).extractRenderState(context, tickCounter);
 					*///? } else {
 					layer.element(vanillaElement).render(context, tickCounter);
@@ -59,7 +69,11 @@ public class RootLayerMixin {
 				return;
 			}
 			element.begin();
+			//? if >=26.4 {
+			/*original.call(context, vanillaElement);
+			*///? } else {
 			original.call(context, tickCounter, vanillaElement);
+			//? }
 			element.end();
 		}
 	}

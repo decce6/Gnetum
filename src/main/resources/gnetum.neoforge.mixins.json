@@ -5,8 +5,8 @@
   "minVersion": "0.8",
   "client": [
     "neoforge.HudAccessor",
-    "neoforge.GuiLayerManagerAccessor",
-    "neoforge.GuiLayerManagerMixin"
+    "neoforge.Gui_Layer_Manager_Accessor",
+    "neoforge.Gui_Layer_Manager_Mixin"
   ],
   "mixins": [],
   "injectors": {

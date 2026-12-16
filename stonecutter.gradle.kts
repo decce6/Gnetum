@@ -53,17 +53,27 @@ stonecutter parameters {
         replace("submitItem", "addItem")
         replace("submitGuiElement", "addGuiElement")
     }
+    replacements.string(current.parsed eq "26.3") {
+        replace("com.mojang.blaze3d.pipeline.RenderPipeline", "com.mojang.renderpearl.api.pipeline.RenderPipeline")
+        replace("com.mojang.blaze3d.vertex.VertexFormat", "com.mojang.renderpearl.api.vertex.VertexFormat")
+    }
     replacements.string(current.parsed >= "26.3") {
         replace("com.mojang.blaze3d.pipeline.BlendFunction", "com.mojang.renderpearl.api.pipeline.BlendFunction")
-        replace("com.mojang.blaze3d.pipeline.RenderPipeline", "com.mojang.renderpearl.api.pipeline.RenderPipeline")
         replace("com.mojang.blaze3d.textures", "com.mojang.renderpearl.api.textures")
-        replace("com.mojang.blaze3d.vertex.VertexFormat", "com.mojang.renderpearl.api.vertex.VertexFormat")
         replace("com.mojang.blaze3d.GpuFormat", "com.mojang.renderpearl.api.GpuFormat")
         replace("com.mojang.blaze3d.PrimitiveTopology", "com.mojang.renderpearl.api.pipeline.PrimitiveTopology")
         replace("com.mojang.blaze3d.platform.CompareOp", "com.mojang.renderpearl.api.pipeline.CompareOp")
         replace("com.mojang.blaze3d.systems.RenderPass", "com.mojang.renderpearl.api.commands.RenderPass")
         replace("com.mojang.blaze3d.pipeline.ColorTargetState", "com.mojang.renderpearl.api.pipeline.ColorTargetState")
         replace("com.mojang.blaze3d.pipeline.DepthStencilState", "com.mojang.renderpearl.api.pipeline.DepthStencilState")
+    }
+    replacements.string(current.parsed >= "26.4") {
+        replace("net.neoforged.neoforge.client.gui.GuiLayerManager", "net.neoforged.neoforge.client.gui.HudLayerManager")
+        replace("GuiLayerManager", "HudLayerManager")
+        replace("net.neoforged.neoforge.client.event.RenderGuiLayerEvent", "net.neoforged.neoforge.client.event.RenderHudLayerEvent")
+        replace("RenderGuiLayerEvent", "RenderHudLayerEvent")
+        replace("net.neoforged.neoforge.client.event.RenderGuiEvent", "net.neoforged.neoforge.client.event.RenderHudEvent")
+        replace("RenderGuiEvent", "RenderHudEvent")
     }
     replacements.string(
         node.project.hasProperty("deps.sodium_legacy.old_namespace")
