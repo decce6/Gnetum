@@ -61,6 +61,10 @@ public class GameRendererMixin {
 	private boolean gnetum$wasScreenOpen;
 	@Unique
 	private boolean gnetum$wasHudHidden;
+	//? <=1.21.4 {
+	/*@Unique
+	private boolean gnetum$pastCached;
+	*///? }
 
 	//? <=1.21.11 {
 	@Inject(method = "render", at = @At("HEAD"))
@@ -151,8 +155,9 @@ public class GameRendererMixin {
 			ImmediatelyFastCompat.batchIfInstalled(guiGraphics, () -> {
 				JourneyMapCompat.invokeRenderWaypointDecos(guiGraphics);
 				XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, deltaTracker);
-				gnetum$renderVanillaHuds(CachedElement::shouldRenderAsUncached);
-				gnetum$renderFabricHuds(guiGraphics, deltaTracker, CachedElement::shouldRenderAsUncached);
+				gnetum$pastCached = false;
+				gnetum$renderVanillaHuds(this::gnetum$isUncachedBelowCache);
+				gnetum$renderFabricHuds(guiGraphics, deltaTracker, this::gnetum$isUncachedBelowCache);
 			});
 		}
 
@@ -185,6 +190,11 @@ public class GameRendererMixin {
 		}
 		else {
 			Gnetum.framebuffers().blit(guiGraphics);
+			ImmediatelyFastCompat.batchIfInstalled(guiGraphics, () -> {
+				gnetum$pastCached = false;
+				gnetum$renderVanillaHuds(this::gnetum$isUncachedAboveCache);
+				gnetum$renderFabricHuds(guiGraphics, deltaTracker, this::gnetum$isUncachedAboveCache);
+			});
 		}
 
 		guiGraphics.pose().popPose();
@@ -201,6 +211,23 @@ public class GameRendererMixin {
 			gui.render(guiGraphics, deltaTracker);
 			Gnetum.renderingGuiInjection = false;
 		}
+	}
+
+	@Unique
+	private boolean gnetum$isUncachedBelowCache(CachedElement element) {
+		if (!element.isUncached()) {
+			gnetum$pastCached = true;
+		}
+		return !gnetum$pastCached;
+	}
+
+	@Unique
+	private boolean gnetum$isUncachedAboveCache(CachedElement element) {
+		if (!element.isUncached()) {
+			gnetum$pastCached = true;
+			return false;
+		}
+		return gnetum$pastCached;
 	}
 
 	@Unique
