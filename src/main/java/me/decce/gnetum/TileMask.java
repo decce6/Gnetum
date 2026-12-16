@@ -56,18 +56,6 @@ public class TileMask {
 		return all;
 	}
 
-	public int columns() {
-		return columns;
-	}
-
-	public int rows() {
-		return rows;
-	}
-
-	public boolean isMarked(int column, int row) {
-		return all || tiles[row * columns + column];
-	}
-
 	/**
 	 * Marked tiles merged into rectangles, packed as column0, row0, column1, row1 (end exclusive).
 	 * Read {@link #rectCount()} rectangles. Only meaningful when {@link #isAll()} is false.
