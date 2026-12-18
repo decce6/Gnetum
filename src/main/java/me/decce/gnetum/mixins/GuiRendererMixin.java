@@ -10,17 +10,65 @@ import com.mojang.blaze3d.systems.RenderPass;
 import me.decce.gnetum.AutoDisable;
 import me.decce.gnetum.FramebufferBlitter;
 import me.decce.gnetum.Gnetum;
+import me.decce.gnetum.versioned.OversizedItemRenderers;
 import net.minecraft.client.gui.render.GuiRenderer;
+import net.minecraft.client.gui.render.pip.OversizedItemRenderer;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Map;
 //? }
 
 //? >=1.21.10 {
 @Mixin(GuiRenderer.class)
 public class GuiRendererMixin {
+	@Shadow @Final @Mutable
+	private Map<Object, OversizedItemRenderer> oversizedItemRenderers;
+
+	@Unique
+	private Map<Object, OversizedItemRenderer> gnetum$mainOversizedItemRenderers;
+
+	@Inject(method = "render", at = @At("HEAD"))
+	private void gnetum$useCachedOversizedItemRenderers(CallbackInfo ci) {
+		if (Gnetum.flushing) {
+			gnetum$mainOversizedItemRenderers = oversizedItemRenderers;
+			oversizedItemRenderers = OversizedItemRenderers.RENDERERS;
+		}
+	}
+
+	@Inject(method = "render", at = @At("RETURN"))
+	private void gnetum$restoreMainOversizedItemRenderers(CallbackInfo ci) {
+		if (gnetum$mainOversizedItemRenderers != null) {
+			oversizedItemRenderers = gnetum$mainOversizedItemRenderers;
+			gnetum$mainOversizedItemRenderers = null;
+		}
+	}
+
+	@Inject(method = "clearUnusedOversizedItemRenderers", at = @At("HEAD"), cancellable = true)
+	private void gnetum$clearCachedOversizedItemRenderersAfterAllPasses(CallbackInfo ci) {
+		if (gnetum$mainOversizedItemRenderers != null) {
+			ci.cancel();
+		}
+	}
+
+	@Inject(method = "getGuiScaleInvalidatingItemAtlasIfChanged", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;invalidateItemAtlas()V"))
+	private void gnetum$invalidateInactiveOversizedItemRenderers(CallbackInfoReturnable<Integer> cir) {
+		var inactive = gnetum$mainOversizedItemRenderers != null ? gnetum$mainOversizedItemRenderers : OversizedItemRenderers.RENDERERS;
+		inactive.values().forEach(OversizedItemRenderer::invalidateTexture);
+	}
+
+	@Inject(method = "close", at = @At("TAIL"))
+	private void gnetum$closeCachedOversizedItemRenderers(CallbackInfo ci) {
+		OversizedItemRenderers.closeAll();
+	}
+
 	@Inject(method = "render", at = @At("HEAD"))
 	private void gnetum$beginHud(CallbackInfo ci) {
 		if (!Gnetum.flushing) {
