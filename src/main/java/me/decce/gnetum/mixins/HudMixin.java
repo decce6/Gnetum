@@ -150,8 +150,10 @@ public class HudMixin {
 		} else {
 			VersionCompatUtil.profilerPopPush("uncached");
 			//? >=1.21.10
-			StatefulHudHandler.performDeferredSubmission(guiGraphics);
+			StatefulHudHandler.performDeferredSubmissionBelowCache(guiGraphics);
 			Gnetum.framebuffers().blit(guiGraphics);
+			//? >=1.21.10
+			StatefulHudHandler.performDeferredSubmissionAboveCache(guiGraphics);
 		}
 		VersionCompatUtil.profilerPop();
 
@@ -243,10 +245,20 @@ public class HudMixin {
 	//? }
 	private void gnetum$render$tail(CallbackInfo ci) {
 		// If we cache these unknown elements, make sure they only render once through all passes
-		if (!Gnetum.rendering || Gnetum.pass == Gnetum.config.getNumberOfPasses()) {
+		if (!Gnetum.rendering) {
 			return;
 		}
-		if (!Gnetum.getUnknownElement().isUncached()) {
+		var unknown = Gnetum.getUnknownElement();
+		if (unknown.isUncached()) {
+			return;
+		}
+		if (unknown.drewIntoCache) {
+			StatefulHudHandler.reachedCachedElement();
+		}
+		if (Gnetum.pass == Gnetum.config.getNumberOfPasses()) {
+			// Only this pass runs the injections after this one, so they set it again if they draw
+			unknown.drewIntoCache = false;
+		} else {
 			ci.cancel();
 		}
 	}

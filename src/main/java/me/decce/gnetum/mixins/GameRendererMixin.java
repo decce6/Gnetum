@@ -61,6 +61,12 @@ public class GameRendererMixin {
 	private boolean gnetum$wasScreenOpen;
 	@Unique
 	private boolean gnetum$wasHudHidden;
+	//? <=1.21.4 {
+	/*@Unique
+	private int gnetum$split;
+	@Unique
+	private int gnetum$index;
+	*///? }
 
 	//? <=1.21.11 {
 	@Inject(method = "render", at = @At("HEAD"))
@@ -151,8 +157,10 @@ public class GameRendererMixin {
 			ImmediatelyFastCompat.batchIfInstalled(guiGraphics, () -> {
 				JourneyMapCompat.invokeRenderWaypointDecos(guiGraphics);
 				XaeroMinimapCompat.tryRenderWaypoint(guiGraphics, deltaTracker);
-				gnetum$renderVanillaHuds(CachedElement::shouldRenderAsUncached);
-				gnetum$renderFabricHuds(guiGraphics, deltaTracker, CachedElement::shouldRenderAsUncached);
+				gnetum$findSplit();
+				gnetum$index = 0;
+				gnetum$renderVanillaHuds(this::gnetum$isUncachedBelowCache);
+				gnetum$renderFabricHuds(guiGraphics, deltaTracker, this::gnetum$isUncachedBelowCache);
 			});
 		}
 
@@ -185,6 +193,11 @@ public class GameRendererMixin {
 		}
 		else {
 			Gnetum.framebuffers().blit(guiGraphics);
+			ImmediatelyFastCompat.batchIfInstalled(guiGraphics, () -> {
+				gnetum$index = 0;
+				gnetum$renderVanillaHuds(this::gnetum$isUncachedAboveCache);
+				gnetum$renderFabricHuds(guiGraphics, deltaTracker, this::gnetum$isUncachedAboveCache);
+			});
 		}
 
 		guiGraphics.pose().popPose();
@@ -201,6 +214,43 @@ public class GameRendererMixin {
 			gui.render(guiGraphics, deltaTracker);
 			Gnetum.renderingGuiInjection = false;
 		}
+	}
+
+	// Counts in the order the HUD checks are called, so the split is the position of the last cached element that drew
+	@Unique
+	private void gnetum$findSplit() {
+		gnetum$split = 0;
+		int index = 0;
+		for (int i = 0; i < HudManager.huds.size(); i++) {
+			var hud = HudManager.huds.get(i);
+			if (!hud.isDummy()) {
+				index++;
+				if (gnetum$drewIntoCache(Gnetum.getElement(hud.id()))) {
+					gnetum$split = index;
+				}
+			}
+		}
+		for (int i = 0; i < HudHandler.callbacks.length; i++) {
+			index++;
+			if (gnetum$drewIntoCache(Gnetum.getElement(HudHandler.callbacks[i].name()))) {
+				gnetum$split = index;
+			}
+		}
+	}
+
+	@Unique
+	private static boolean gnetum$drewIntoCache(CachedElement element) {
+		return !element.isUncached() && element.drewIntoCache;
+	}
+
+	@Unique
+	private boolean gnetum$isUncachedBelowCache(CachedElement element) {
+		return ++gnetum$index < gnetum$split && element.isUncached();
+	}
+
+	@Unique
+	private boolean gnetum$isUncachedAboveCache(CachedElement element) {
+		return ++gnetum$index > gnetum$split && element.isUncached();
 	}
 
 	@Unique
@@ -235,6 +285,11 @@ public class GameRendererMixin {
 			if (check.test(element)) {
 				element.begin();
 				callback.callback().onHudRender(guiGraphics, deltaTracker);
+				//? 1.21.4 {
+				/^guiGraphics.flush();
+				^///? } else {
+				ImmediatelyFastCompat.flushIfInstalledAndUsingHudBatching(guiGraphics);
+				//? }
 				element.end();
 			}
 		}

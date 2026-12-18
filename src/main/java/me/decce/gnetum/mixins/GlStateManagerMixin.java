@@ -22,6 +22,14 @@ public class GlStateManagerMixin {
         }
     }
 
+    @Inject(method = "_drawElements", at = @At("HEAD"))
+    private static void gnetum$drawElements(int mode, int count, int type, long indices, CallbackInfo ci) {
+        var element = Gnetum.currentElement;
+        if (Gnetum.rendering && element != null && !element.isUncached() && FramebufferTracker.getCurrentlyBoundFbo() == Gnetum.framebuffers().back().frameBufferId) {
+            element.drewIntoCache = true;
+        }
+    }
+
     @Inject(method = "_blendFunc(II)V", at = @At("HEAD"), cancellable = true)
     private static void gnetum$blendFunc(int srcFactor, int dstFactor, CallbackInfo ci) {
         if (Gnetum.rendering) {
