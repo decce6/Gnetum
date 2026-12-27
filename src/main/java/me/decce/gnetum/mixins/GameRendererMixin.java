@@ -11,6 +11,7 @@ import me.decce.gnetum.Constants;
 import me.decce.gnetum.Gnetum;
 import me.decce.gnetum.HudDeltaTracker;
 import me.decce.gnetum.VersionCompatUtil;
+import me.decce.gnetum.compat.exposure.ExposureCompat;
 import net.minecraft.client.Camera;
 //$ import_delta_tracker
 import net.minecraft.client.DeltaTracker;
@@ -155,6 +156,7 @@ public class GameRendererMixin {
 		}
 
 		gnetum$checkForScreenCatchUp();
+		gnetum$checkForModdedCatchUp();
 		boolean catchup = Gnetum.framebuffers().needsCatchUp();
 
 		SharedValues.guiGraphics = guiGraphics;
@@ -320,6 +322,15 @@ public class GameRendererMixin {
 			gnetum$wasHudHidden = hudHidden;
 			Gnetum.framebuffers().markForCatchUp();
 		}
+	}
+
+	@Unique
+	private void gnetum$checkForModdedCatchUp() {
+		//? <=1.21.1 && exposure {
+		/*if (ExposureCompat.shouldMarkHudForCatchup()) {
+			Gnetum.framebuffers().markForCatchUp();
+		}
+		*///? }
 	}
 
 	@WrapMethod(method = "renderItemInHand")

@@ -34,6 +34,9 @@ dependencies {
     if (hasProperty("deps.immediatelyfast")) {
         modCompileOnly("maven.modrinth:immediatelyfast:${prop("deps.immediatelyfast")}")
     }
+    if (hasProperty("deps.exposure")) {
+        modCompileOnly("maven.modrinth:exposure:${prop("deps.exposure")}")
+    }
 }
 
 tasks {

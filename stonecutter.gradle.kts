@@ -12,6 +12,7 @@ stonecutter parameters {
     constants["xaerominimap"] = node.project.hasProperty("deps.xaerominimap")
     constants["journeymap"] = node.project.hasProperty("deps.journeymap")
     constants["immediatelyfast"] = node.project.hasProperty("deps.immediatelyfast")
+    constants["exposure"] = node.project.hasProperty("deps.exposure")
     swaps["mod_version_short"] = "\"" + property("mod_version") + "\";"
     swaps["import_blend_factors"] = when {
         eval(current.version, ">=26.3") -> "import com.mojang.renderpearl.api.pipeline.BlendFactor;"
