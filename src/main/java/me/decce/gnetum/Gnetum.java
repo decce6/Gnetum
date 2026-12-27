@@ -153,6 +153,10 @@ public class Gnetum {
 		return currentElement.isUncached();
 	}
 
+	public static void markDrewIntoCache() {
+		(currentElement != null ? currentElement : getUnknownElement()).drewIntoCache = true;
+	}
+
 	public static TimeSource time() {
 		return time;
 	}
