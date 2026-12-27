@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.8.0
+
+This is a major update consisting of multiple improvements/bugfixes contributed by @Wyvest, as well as other minor changes and fixes.
+
+- Updated to 26.4.1
+- Improved HUD layer handling to prevent depth issues
+- Significantly improved performance, especially on GPU-constrained setups, by splitting the HUD framebuffer into tiles and only drawing parts that are non-transparent
+- Improved performance by using dedicated oversized item renderers
+- Fixed GPU timer calling `GL.getCapabilities()` on Vulkan
+- Fixed HUDs not hiding properly when using the camera item from Exposure mod
+
 ## 4.7.0
 
 - Updated to 26.4
