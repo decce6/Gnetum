@@ -23,11 +23,16 @@ public class Framebuffers {
 	private RenderTarget back;
 	private RenderTarget front;
 	private RenderTarget backupMainRenderTarget;
+	private TileMask backTiles = new TileMask();
+	private TileMask frontTiles = new TileMask();
+	private boolean bound;
 	private boolean dropCurrentFrame;
 	private int catchUpSerialNumber;
 	private int serialNumber;
 	private int width;
 	private int height;
+	private int guiScaledWidth;
+	private int guiScaledHeight;
 	//? >=1.21.10 {
 	private int guiScale;
 	//? } else {
@@ -65,7 +70,7 @@ public class Framebuffers {
 
 	public void blit(GuiGraphics guiGraphics) {
 		//? >=1.21.10 {
-		FramebufferBlitter.blit(front, guiGraphics);
+		FramebufferBlitter.blit(front, frontTiles, guiGraphics);
 		//?} else {
 		/*AutoDisable.begin(AutoDisable.BLIT);
 		RenderSystem.enableBlend();
@@ -108,14 +113,18 @@ public class Framebuffers {
 		if (window.getWidth() != width ||
 				window.getHeight() != height ||
 				window.getGuiScale() != guiScale ||
+				window.getGuiScaledWidth() != guiScaledWidth ||
+				window.getGuiScaledHeight() != guiScaledHeight ||
 				Gnetum.config.downscale.get() != downscale)
 		{
 			this.width = window.getWidth();
 			this.height = window.getHeight();
 			this.guiScale = mc.getWindow().getGuiScale();
+			this.guiScaledWidth = window.getGuiScaledWidth();
+			this.guiScaledHeight = window.getGuiScaledHeight();
 			this.downscale = Gnetum.config.downscale.get();
-			var fboWidth = downscale ? window.getGuiScaledWidth() : window.getWidth();
-			var fboHeight = downscale ? window.getGuiScaledHeight() : window.getHeight();
+			var fboWidth = downscale ? guiScaledWidth : window.getWidth();
+			var fboHeight = downscale ? guiScaledHeight : window.getHeight();
 
 			//? >=1.21.4 {
 			back.resize(fboWidth,  fboHeight);
@@ -124,6 +133,8 @@ public class Framebuffers {
 			/*back.resize(fboWidth, fboHeight, Minecraft.ON_OSX);
 			front.resize(fboWidth, fboHeight, Minecraft.ON_OSX);
 			*///?}
+			backTiles.resize(guiScaledWidth, guiScaledHeight);
+			frontTiles.resize(guiScaledWidth, guiScaledHeight);
 			markForCatchUp();
 		}
 	}
@@ -133,6 +144,9 @@ public class Framebuffers {
 			var temp = back;
 			this.back = this.front;
 			this.front = temp;
+			var tempTiles = backTiles;
+			this.backTiles = this.frontTiles;
+			this.frontTiles = tempTiles;
 			this.serialNumber++;
 			Gnetum.FPS_COUNTER.tick();
 			AutoDisable.onCycle();
@@ -147,6 +161,7 @@ public class Framebuffers {
 
 	public void bind() {
 		AutoDisable.begin(AutoDisable.PASS);
+		bound = true;
 		backupMainRenderTarget = VersionCompatUtil.getRawMainRenderTarget();
 		VersionCompatUtil.setMainRenderTarget(Gnetum.framebuffers().back());
 		//? <=1.21.4 {
@@ -156,6 +171,7 @@ public class Framebuffers {
 
 	public void unbind() {
 		AutoDisable.end(AutoDisable.PASS);
+		bound = false;
 		VersionCompatUtil.setMainRenderTarget(backupMainRenderTarget);
 		//?	<=1.21.4 {
 		/*Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
@@ -163,6 +179,7 @@ public class Framebuffers {
 	}
 
 	public void clear() {
+		backTiles.clear();
 		//? >=26.2 {
 		/*RenderSystem.getDevice().createCommandEncoder().clearColorAndDepthTextures(back.getColorTexture(), clearColor,
 				back.getDepthTexture(), 1.0);
@@ -182,6 +199,18 @@ public class Framebuffers {
 
 	public boolean needsCatchUp() {
 		return this.serialNumber - this.catchUpSerialNumber <= 1;
+	}
+
+	public boolean isBound() {
+		return bound;
+	}
+
+	public void markTiles(int x, int y, int width, int height) {
+		backTiles.mark(x, y, width, height);
+	}
+
+	public void markAllTiles() {
+		backTiles.markAll();
 	}
 
 	public RenderTarget back() {
