@@ -3,6 +3,7 @@ package me.decce.gnetum;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonSyntaxException;
+import me.decce.gnetum.compat.vivecraft.VivecraftCompat;
 import me.decce.gnetum.util.AnyBooleanValue;
 import me.decce.gnetum.util.TriStateBoolean;
 import me.decce.gnetum.util.TwoStateBoolean;
@@ -33,7 +34,8 @@ public class GnetumConfig {
     public HashMap<String, CacheSetting> mapModdedElementsPost = new HashMap<>();
 
     public boolean isEnabled() {
-        return enabled.get();
+        // Let Vivecraft composite the original Forge HUD into its VR GUI target.
+        return enabled.get() && !VivecraftCompat.isVRActive();
     }
 
     private static GnetumConfig createDefault() {
