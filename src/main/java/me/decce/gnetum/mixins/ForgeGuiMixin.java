@@ -59,6 +59,8 @@ public class ForgeGuiMixin {
     @Unique
     private boolean gnetum$wasChatScreenOpen;
     @Unique
+    private boolean gnetum$cacheBypassed;
+    @Unique
     private int gnetum$lastVanillaOverlayIndex = -1;
 
     private int gnetum$getLastVanillaOverlayIndex() {
@@ -85,11 +87,13 @@ public class ForgeGuiMixin {
     public boolean gnetum$render(IEventBus instance, Event event, Operation<Boolean> original, @Local(argsOnly = true) GuiGraphics guiGraphics, @Local(argsOnly = true) float partialTick)
     {
         if (!Gnetum.config.isEnabled()) {
+            gnetum$cacheBypassed = true;
             return original.call(instance, event);
         }
 
         var chatScreenOpen = Minecraft.getInstance().screen instanceof ChatScreen;
-        if (gnetum$wasChatScreenOpen != chatScreenOpen) {
+        if (gnetum$cacheBypassed || gnetum$wasChatScreenOpen != chatScreenOpen) {
+            gnetum$cacheBypassed = false;
             gnetum$wasChatScreenOpen = chatScreenOpen;
             FramebufferManager.getInstance().markForCatchUp();
         }

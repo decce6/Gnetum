@@ -41,6 +41,8 @@ A configuration screen is available for advanced players and modpack makers to f
 
 ✔️ ImmediatelyFast: fully compatible and recommended.
 
+With Vivecraft 1.3.0 or newer, Gnetum pauses HUD and hand caching while VR is active. Returning to desktop mode restores your configured caching settings.
+
 #### 1.12.2
 
 ⚠️ OptiFine: make sure "Fast Render" is disabled (this mod would do nothing otherwise.)
