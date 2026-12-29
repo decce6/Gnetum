@@ -11,6 +11,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import me.decce.gnetum.AutoDisable;
 import me.decce.gnetum.FramebufferBlitter;
 import me.decce.gnetum.Gnetum;
+import me.decce.gnetum.PackVertexShaders;
 import me.decce.gnetum.TileTrackingVertexConsumer;
 import me.decce.gnetum.versioned.OversizedItemRenderers;
 import net.minecraft.client.gui.render.GuiRenderer;
@@ -95,6 +96,16 @@ public class GuiRendererMixin {
 	@WrapOperation(method = "addElementToMesh", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/state/GuiElementRenderState;buildVertices(Lcom/mojang/blaze3d/vertex/VertexConsumer;)V"))
 	private void gnetum$markTiles(GuiElementRenderState state, VertexConsumer consumer, Operation<Void> original) {
 		if (!Gnetum.isFramebufferBound()) {
+			original.call(state, consumer);
+			return;
+		}
+		//? >=26.4 {
+		/*var pipeline = state.pipeline().pipeline();
+		*///? } else {
+		var pipeline = state.pipeline();
+		//? }
+		if (PackVertexShaders.isReplaced(pipeline)) {
+			Gnetum.framebuffers().markAllTiles();
 			original.call(state, consumer);
 			return;
 		}
