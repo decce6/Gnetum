@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.8
+
+- Fixed HUDs not hiding properly when using the camera item from Exposure mod
+- Added `zh_cn.json`
+
 ## 3.3.7
 
 - Fixed unnecessary item color alpha channel modification when not rendering cached HUD
