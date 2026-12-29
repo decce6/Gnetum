@@ -5,13 +5,12 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Matrix4f;
 import me.decce.gnetum.*;
-import me.decce.gnetum.compat.exposure.ExposureCompat;
 import me.decce.gnetum.compat.journeymap.JourneyMapCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
@@ -24,7 +23,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.IEventBusInvokeDispatcher;
 import net.minecraftforge.eventbus.api.IEventListener;
 import org.apache.logging.log4j.Logger;
-import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -83,7 +81,7 @@ public class ForgeGuiMixin {
     // We use WrapOperation in favor of Inject(at HEAD) because some mods inject into the tail of ForgeGui.render to
     // render their HUD. If the whole method is canceled their HUD will not render.
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/eventbus/api/IEventBus;post(Lnet/minecraftforge/eventbus/api/Event;)Z", ordinal = 0))
-    public boolean gnetum$render(IEventBus instance, Event event, Operation<Boolean> original, @Local(argsOnly = true) GuiGraphics guiGraphics, @Local(argsOnly = true) float partialTick)
+    public boolean gnetum$render(IEventBus instance, Event event, Operation<Boolean> original, @Local(argsOnly = true) PoseStack poseStack, @Local(argsOnly = true) float partialTick)
     {
         if (!Gnetum.config.isEnabled()) {
             return original.call(instance, event);
@@ -94,19 +92,16 @@ public class ForgeGuiMixin {
             gnetum$wasChatScreenOpen = chatScreenOpen;
             FramebufferManager.getInstance().markForCatchUp();
         }
-        if (ExposureCompat.INSTALLED && ExposureCompat.shouldMarkHudForCatchup()) {
-            FramebufferManager.getInstance().markForCatchUp();
-        }
 
-        PoseStackHelper.beginHudRendering(guiGraphics.pose());
+        PoseStackHelper.beginHudRendering(poseStack);
 
         // Do not use cached HUD when transformation is used (e.g. OkZoomer mod)
         // Because uncached elements are rendered outside of here (in GameRendererMixin), transformation is not applied
         //  to them otherwise, creating inconsistencies
-        var pose = guiGraphics.pose().last().pose();
-        if (!pose.equals(gnetum$defaultGuiPose, 0.01F)) {
-            FramebufferManager.getInstance().markForCatchUp();
-        }
+//        var pose = poseStack.last().pose();
+//        if (!pose.equals(gnetum$defaultGuiPose, 0.01F)) {
+//            FramebufferManager.getInstance().markForCatchUp();
+//        }
 
         if (Gnetum.passManager.current == 1) {
             gnetum$currentLeftHeight = 39;
@@ -122,12 +117,12 @@ public class ForgeGuiMixin {
 
         if (!needsCatchUp) {
             minecraft.getProfiler().push("uncached");
-            JourneyMapCompat.invokeRenderWaypointDecos(guiGraphics);
-            gnetum$postEvent(new RenderGuiEvent.Pre(minecraft.getWindow(), guiGraphics, partialTick), guiGraphics.pose(), modid -> Gnetum.passManager.cachingDisabled(modid, ElementType.PRE));
-            gnetum$renderLayers(GuiOverlayManager.getOverlays(), guiGraphics, partialTick, overlay -> Gnetum.passManager.cachingDisabled(overlay), 0, gnetum$getLastVanillaOverlayIndex());
-            if (Gnetum.passManager.current > 0) {
-                guiGraphics.flush();
-            }
+            JourneyMapCompat.invokeRenderWaypointDecos(poseStack);
+            gnetum$postEvent(new RenderGuiEvent.Pre(minecraft.getWindow(), poseStack, partialTick), poseStack, modid -> Gnetum.passManager.cachingDisabled(modid, ElementType.PRE));
+            gnetum$renderLayers(GuiOverlayManager.getOverlays(), poseStack, partialTick, overlay -> Gnetum.passManager.cachingDisabled(overlay), 0, gnetum$getLastVanillaOverlayIndex());
+//            if (Gnetum.passManager.current > 0) {
+//                poseStack.flush();
+//            }
             minecraft.getProfiler().pop();
         }
         else {
@@ -143,7 +138,7 @@ public class ForgeGuiMixin {
             FramebufferManager.getInstance().bind();
             Gnetum.rendering = true;
 
-            Gnetum.renderingCanceled = gnetum$postEvent(new RenderGuiEvent.Pre(minecraft.getWindow(), guiGraphics, partialTick), guiGraphics.pose(), modid -> Gnetum.passManager.shouldRender(modid, ElementType.PRE));
+            Gnetum.renderingCanceled = gnetum$postEvent(new RenderGuiEvent.Pre(minecraft.getWindow(), poseStack, partialTick), poseStack, modid -> Gnetum.passManager.shouldRender(modid, ElementType.PRE));
 
             if (Gnetum.passManager.current != 1) {
                 leftHeight = gnetum$currentLeftHeight;
@@ -153,13 +148,13 @@ public class ForgeGuiMixin {
 
             gnetum$getGuiAccessor().getRandom().setSeed(gnetum$getGuiAccessor().getTickCount() * 312871L);
 
-            gnetum$renderLayers(GuiOverlayManager.getOverlays(), guiGraphics, partialTick, rl -> Gnetum.passManager.shouldRender(rl));
+            gnetum$renderLayers(GuiOverlayManager.getOverlays(), poseStack, partialTick, rl -> Gnetum.passManager.shouldRender(rl));
 
             RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-            gnetum$postEvent(new RenderGuiEvent.Post(minecraft.getWindow(), guiGraphics, partialTick), guiGraphics.pose(), modid -> Gnetum.passManager.shouldRender(modid, ElementType.POST));
+            gnetum$postEvent(new RenderGuiEvent.Post(minecraft.getWindow(), poseStack, partialTick), poseStack, modid -> Gnetum.passManager.shouldRender(modid, ElementType.POST));
 
-            guiGraphics.flush();
+//            guiGraphics.flush();
 
             gnetum$currentLeftHeight = leftHeight;
             gnetum$currentRightHeight = rightHeight;
@@ -187,25 +182,25 @@ public class ForgeGuiMixin {
             FramebufferManager.getInstance().blit();
 
             minecraft.getProfiler().push("uncached");
-            gnetum$postEvent(new RenderGuiEvent.Post(minecraft.getWindow(), guiGraphics, partialTick), guiGraphics.pose(), modid -> Gnetum.passManager.cachingDisabled(modid, ElementType.POST));
-            gnetum$renderLayers(GuiOverlayManager.getOverlays(), guiGraphics, partialTick, overlay -> Gnetum.passManager.cachingDisabled(overlay), gnetum$getLastVanillaOverlayIndex() + 1, -1);
+            gnetum$postEvent(new RenderGuiEvent.Post(minecraft.getWindow(), poseStack, partialTick), poseStack, modid -> Gnetum.passManager.cachingDisabled(modid, ElementType.POST));
+            gnetum$renderLayers(GuiOverlayManager.getOverlays(), poseStack, partialTick, overlay -> Gnetum.passManager.cachingDisabled(overlay), gnetum$getLastVanillaOverlayIndex() + 1, -1);
             minecraft.getProfiler().pop();
         }
         else {
-            PoseStackHelper.endHudRendering(guiGraphics.pose());
+            PoseStackHelper.endHudRendering(poseStack);
             return original.call(instance, event);
         }
-        PoseStackHelper.endHudRendering(guiGraphics.pose());
+        PoseStackHelper.endHudRendering(poseStack);
         return true;
     }
 
     @Unique
-    private void gnetum$renderLayers(List<NamedGuiOverlay> list, GuiGraphics guiGraphics, float partialTick, Predicate<String> check) {
-        gnetum$renderLayers(list, guiGraphics, partialTick, check,0, -1);
+    private void gnetum$renderLayers(List<NamedGuiOverlay> list, PoseStack poseStack, float partialTick, Predicate<String> check) {
+        gnetum$renderLayers(list, poseStack, partialTick, check,0, -1);
     }
 
     @Unique
-    private void gnetum$renderLayers(List<NamedGuiOverlay> list, GuiGraphics guiGraphics, float partialTick, Predicate<String> check, int startIndex, int endIndex) {
+    private void gnetum$renderLayers(List<NamedGuiOverlay> list, PoseStack poseStack, float partialTick, Predicate<String> check, int startIndex, int endIndex) {
         ForgeGui forgeGui = (ForgeGui)(Object)this;
         for (int i = startIndex; i < list.size(); i++) {
             if (endIndex != -1 && i > endIndex) {
@@ -220,12 +215,12 @@ public class ForgeGuiMixin {
                         Gnetum.currentElement = id;
                         Gnetum.currentElementType = ElementType.VANILLA;
                     }
-                    PoseStackHelper.checked(guiGraphics.pose(), () -> {
+                    PoseStackHelper.checked(poseStack, () -> {
                         IGuiOverlay overlay = entry.overlay();
-                        if (gnetum$pre(entry, guiGraphics)) return;
+                        if (gnetum$pre(entry, poseStack)) return;
                         var accessor = gnetum$getGuiAccessor();
-                        overlay.render(forgeGui, guiGraphics, partialTick, accessor.getScreenWidth(), accessor.getScreenHeight());
-                        gnetum$post(entry, guiGraphics);
+                        overlay.render(forgeGui, poseStack, partialTick, accessor.getScreenWidth(), accessor.getScreenHeight());
+                        gnetum$post(entry, poseStack);
                     });
                 }
             } catch (Exception e)
@@ -236,13 +231,13 @@ public class ForgeGuiMixin {
     }
 
     @Unique
-    public boolean gnetum$pre(NamedGuiOverlay overlay, GuiGraphics guiGraphics) {
-        return gnetum$postEvent(new RenderGuiOverlayEvent.Pre(this.minecraft.getWindow(), guiGraphics, this.minecraft.getFrameTime(), overlay), guiGraphics.pose());
+    public boolean gnetum$pre(NamedGuiOverlay overlay, PoseStack poseStack) {
+        return gnetum$postEvent(new RenderGuiOverlayEvent.Pre(this.minecraft.getWindow(), poseStack, this.minecraft.getFrameTime(), overlay), poseStack);
     }
 
     @Unique
-    public void gnetum$post(NamedGuiOverlay overlay, GuiGraphics guiGraphics) {
-        gnetum$postEvent(new RenderGuiOverlayEvent.Post(this.minecraft.getWindow(), guiGraphics, this.minecraft.getFrameTime(), overlay), guiGraphics.pose());
+    public void gnetum$post(NamedGuiOverlay overlay, PoseStack poseStack) {
+        gnetum$postEvent(new RenderGuiOverlayEvent.Post(this.minecraft.getWindow(), poseStack, this.minecraft.getFrameTime(), overlay), poseStack);
     }
 
     @Unique

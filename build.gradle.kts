@@ -36,12 +36,10 @@ dependencies {
     include("io.github.llamalad7:mixinextras-forge:0.5.4")
     implementation("io.github.llamalad7:mixinextras-forge:0.5.4")
 
-    implementation("maven.modrinth:immediatelyfast:1.5.0+1.20.4-forge")
-    implementation("maven.modrinth:jade:11.13.2+forge")
-    implementation("maven.modrinth:journeymap:1.20.1-6.0.6+forge")
-    implementation("maven.modrinth:embeddium:0.3.31+mc1.20.1")
-    implementation("maven.modrinth:gui-clock:1.20.1-4.7-fabric+forge+neo")
-    implementation("maven.modrinth:exposure:vPrmURi1")
+    implementation("maven.modrinth:immediatelyfast:1.4.0+1.19.2-forge")
+    implementation("maven.modrinth:journeymap:1.19.2-5.9.8-forge")
+    implementation("maven.modrinth:embeddium:0.3.18.1+mc1.19.2")
+    implementation("maven.modrinth:gui-clock:1.19.2-4.4-fabric+forge+neo")
 }
 
 repositories {
