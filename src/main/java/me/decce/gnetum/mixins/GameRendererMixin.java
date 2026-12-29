@@ -10,6 +10,7 @@ import me.decce.gnetum.Gnetum;
 import me.decce.gnetum.GuiHelper;
 import me.decce.gnetum.HudDeltaTracker;
 import me.decce.gnetum.PoseStackHelper;
+import me.decce.gnetum.compat.exposure.ExposureCompat;
 import me.decce.gnetum.compat.immediatelyfast.ImmediatelyFastCompat;
 import me.decce.gnetum.compat.journeymap.JourneyMapCompat;
 import me.decce.gnetum.compat.pingwheel.PingWheelCompat;
@@ -76,6 +77,9 @@ public class GameRendererMixin {
         boolean chatScreenOpen = Minecraft.getInstance().screen instanceof ChatScreen;
         if (chatScreenOpen != gnetum$wasChatScreenOpen) {
             gnetum$wasChatScreenOpen = chatScreenOpen;
+            FramebufferManager.getInstance().markForCatchUp();
+        }
+        if (ExposureCompat.INSTALLED && ExposureCompat.shouldMarkHudForCatchup()) {
             FramebufferManager.getInstance().markForCatchUp();
         }
 
