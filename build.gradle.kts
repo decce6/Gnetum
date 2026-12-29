@@ -41,6 +41,7 @@ dependencies {
     implementation("maven.modrinth:journeymap:1.20.1-6.0.6+forge")
     implementation("maven.modrinth:embeddium:0.3.31+mc1.20.1")
     implementation("maven.modrinth:gui-clock:1.20.1-4.7-fabric+forge+neo")
+    implementation("maven.modrinth:exposure:vPrmURi1")
 }
 
 repositories {

@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import me.decce.gnetum.*;
+import me.decce.gnetum.compat.exposure.ExposureCompat;
 import me.decce.gnetum.compat.journeymap.JourneyMapCompat;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -91,6 +92,9 @@ public class ForgeGuiMixin {
         var chatScreenOpen = Minecraft.getInstance().screen instanceof ChatScreen;
         if (gnetum$wasChatScreenOpen != chatScreenOpen) {
             gnetum$wasChatScreenOpen = chatScreenOpen;
+            FramebufferManager.getInstance().markForCatchUp();
+        }
+        if (ExposureCompat.INSTALLED && ExposureCompat.shouldMarkHudForCatchup()) {
             FramebufferManager.getInstance().markForCatchUp();
         }
 
