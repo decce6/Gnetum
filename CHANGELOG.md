@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.5.3
+
+- Fixed HUDs not hiding properly when using the camera item from Exposure mod
+- Added `zh_cn.json`
+
 ## 2.5.2
 
 Fixed a possible game crash when parsing config file.
