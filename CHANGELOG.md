@@ -3,7 +3,9 @@
 ## 2.5.3
 
 - Fixed HUDs not hiding properly when using the camera item from Exposure mod
+- Removed explicit compat with GUI-Clock mod (issue fixed in upstream)
 - Added `zh_cn.json`
+- Added support for 1.19.2 Forge
 
 ## 2.5.2
 
